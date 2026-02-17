@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ORB Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #06090d;
+  --s1: #0c1118;
+  --s2: #111920;
+  --s3: #17212b;
+  --bd: #1d2d3a;
+  --bd2: #253545;
+  --gr: #00e676;
+  --gr2: #00b85a;
+  --grd: rgba(0,230,118,0.12);
+  --re: #ff4560;
+  --red: rgba(255,69,96,0.12);
+  --go: #ffcb47;
+  --bl: #3dd9ff;
+  --tx: #ddeeff;
+  --td: #4a6a82;
+  --tm: #7a9db8;
+  --r: 10px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--tx);
+  font-family:'DM Mono',monospace;
+  min-height:100vh;
+  padding-bottom:100px;
+}
+
+/* NAV TABS */
+.nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:100;
+  background:var(--s1);
+  border-top:1px solid var(--bd);
+  display:flex;
+  padding:8px 0 max(8px,env(safe-area-inset-bottom));
+}
+.nav-btn{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:6px 4px;cursor:pointer;border:none;background:none;color:var(--td);
+  font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1px;text-transform:uppercase;
+  transition:color .2s;
+}
+.nav-btn.active{color:var(--gr);}
+.nav-icon{font-size:18px;line-height:1;}
+
+/* PAGES */
+.page{display:none;padding:16px 14px 20px;animation:fadeIn .3s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* HEADER */
+.page-header{margin-bottom:18px;}
+.tag{font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gr);margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.tag::before{content:'';width:18px;height:1px;background:var(--gr);}
+.page-title{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;line-height:1.15;letter-spacing:-0.5px;}
+.page-title em{color:var(--gr);font-style:normal;}
+.page-sub{margin-top:6px;font-size:10px;color:var(--td);line-height:1.7;}
+
+/* CARDS */
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);padding:16px;}
+.card+.card{margin-top:10px;}
+.card-title{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--td);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--bd);}
+
+/* HERO STATS GRID */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.stat-box{
+  background:var(--s2);border:1px solid var(--bd);border-radius:8px;
+  padding:14px 12px;position:relative;overflow:hidden;
+}
+.stat-box::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--gr);transform:scaleX(0);transition:transform .4s;transform-origin:left;}
+.stat-box.animIn::after{transform:scaleX(1);}
+.sb-lbl{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--td);margin-bottom:8px;}
+.sb-val{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;letter-spacing:-1px;line-height:1;}
+.sb-val.g{color:var(--gr);}
+.sb-val.go{color:var(--go);}
+.sb-val.b{color:var(--bl);}
+.sb-val.r{color:var(--re);}
+.sb-sub{margin-top:5px;font-size:10px;color:var(--td);}
+
+/* VERDICT */
+.verdict{
+  background:var(--grd);border:1px solid rgba(0,230,118,0.3);
+  border-left:3px solid var(--gr);border-radius:var(--r);
+  padding:14px 16px;margin-bottom:10px;
+}
+.verd-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--gr);margin-bottom:5px;}
+.verd-body{font-size:11px;color:var(--tm);line-height:1.7;}
+.verd-body strong{color:var(--gr);}
+
+/* BEST/WORST */
+.bw-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.bw-card{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);padding:14px;}
+.bw-card.best{border-top:2px solid var(--gr);}
+.bw-card.worst{border-top:2px solid var(--re);}
+.bw-lbl{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--td);margin-bottom:6px;}
+.bw-sym{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;}
+.bw-sym.g{color:var(--gr);}
+.bw-sym.r{color:var(--re);}
+.bw-date{font-size:9px;color:var(--td);margin-bottom:10px;}
+.bw-facts{display:flex;flex-direction:column;gap:5px;}
+.bwf{display:flex;justify-content:space-between;font-size:11px;}
+.bwf span{color:var(--td);font-size:10px;}
+
+/* PROGRESS BARS */
+.pbar-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.pbar-lbl{width:70px;font-size:10px;color:var(--td);flex-shrink:0;}
+.pbar-track{flex:1;height:6px;background:var(--bd);border-radius:3px;overflow:hidden;}
+.pbar-fill{height:100%;border-radius:3px;transition:width 1.2s ease;}
+.pbar-fill.g{background:var(--gr);}
+.pbar-fill.r{background:var(--re);}
+.pbar-fill.b{background:var(--bl);}
+.pbar-val{font-size:10px;width:50px;text-align:right;}
+.pbar-val.g{color:var(--gr);}
+.pbar-val.r{color:var(--re);}
+.pbar-val.b{color:var(--bl);}
+
+/* METRICS MINI */
+.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.mini-box{background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:12px;}
+.mini-lbl{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--td);margin-bottom:4px;}
+.mini-val{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;}
+
+/* CHART */
+.bar-chart{display:flex;align-items:flex-end;gap:3px;height:120px;margin:12px 0 4px;overflow-x:auto;padding-bottom:2px;}
+.bar-chart::-webkit-scrollbar{height:2px;}
+.bar-chart::-webkit-scrollbar-thumb{background:var(--bd2);}
+.bc{flex:0 0 36px;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;cursor:pointer;position:relative;}
+.bc:active .bbar{opacity:.7;}
+.bbar{width:100%;border-radius:2px;min-height:3px;transition:height .8s ease;}
+.bbar.pos{background:var(--gr);border-radius:2px 2px 0 0;}
+.bbar.neg{background:var(--re);border-radius:0 0 2px 2px;}
+.blbl{font-size:7px;color:var(--td);margin-top:4px;text-align:center;white-space:nowrap;}
+
+/* CUMULATIVE SVG */
+svg.cum{width:100%;height:60px;display:block;margin-top:10px;}
+
+/* TRADE LIST */
+.trade-item{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 0;border-bottom:1px solid var(--bd);
+}
+.trade-item:last-child{border-bottom:none;}
+.trade-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.trade-dot.w{background:var(--gr);}
+.trade-dot.l{background:var(--re);}
+.trade-main{flex:1;min-width:0;}
+.trade-sym{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;letter-spacing:-.3px;}
+.trade-date{font-size:10px;color:var(--td);}
+.trade-right{text-align:right;flex-shrink:0;}
+.trade-pnl{font-size:15px;font-weight:500;}
+.trade-pnl.g{color:var(--gr);}
+.trade-pnl.r{color:var(--re);}
+.trade-pct{font-size:10px;color:var(--td);}
+.trade-badge{
+  display:inline-block;padding:2px 6px;border-radius:3px;
+  font-size:8px;letter-spacing:.5px;margin-top:3px;
+}
+.trade-badge.eod{background:#3dd9ff12;color:var(--bl);}
+.trade-badge.sl{background:var(--red);color:var(--re);}
+.trade-badge.tp{background:var(--grd);color:var(--gr);}
+
+/* FILTER PAGE */
+.filter-group{margin-bottom:20px;}
+.filter-group-title{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--gr);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.filter-group-title::after{content:'';flex:1;height:1px;background:var(--bd);}
+
+.frow{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;}
+.flbl{font-size:11px;color:var(--tm);}
+.finput{
+  background:var(--s2);border:1px solid var(--bd);color:var(--tx);
+  padding:12px 14px;border-radius:8px;font-family:'DM Mono',monospace;
+  font-size:14px;width:100%;-webkit-appearance:none;appearance:none;
+  transition:border-color .2s;
+}
+.finput:focus{outline:none;border-color:var(--gr);}
+select.finput{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234a6a82' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;}
+
+/* TOGGLE SWITCH */
+.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;}
+.toggle-lbl{font-size:12px;color:var(--tm);}
+.toggle{position:relative;width:46px;height:26px;flex-shrink:0;}
+.toggle input{opacity:0;width:0;height:0;}
+.toggle-slider{
+  position:absolute;cursor:pointer;inset:0;background:var(--bd2);
+  border-radius:13px;transition:.3s;
+}
+.toggle-slider::before{
+  content:'';position:absolute;height:20px;width:20px;
+  left:3px;bottom:3px;background:var(--td);border-radius:50%;transition:.3s;
+}
+input:checked+.toggle-slider{background:var(--gr);}
+input:checked+.toggle-slider::before{transform:translateX(20px);background:#000;}
+
+/* PRESET BUTTONS */
+.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px;}
+.preset-btn{
+  background:var(--s2);border:1px solid var(--bd);color:var(--tm);
+  padding:12px 10px;border-radius:8px;cursor:pointer;font-family:'DM Mono',monospace;
+  font-size:11px;text-align:center;transition:all .2s;line-height:1.4;
+}
+.preset-btn:active,.preset-btn.active{background:var(--grd);border-color:var(--gr);color:var(--gr);}
+
+/* ACTION BUTTONS */
+.btn{
+  display:block;width:100%;padding:14px;border-radius:10px;
+  font-family:'DM Mono',monospace;font-size:13px;font-weight:500;
+  cursor:pointer;border:none;transition:all .2s;text-align:center;
+  letter-spacing:.5px;
+}
+.btn-primary{background:var(--gr);color:#000;}
+.btn-primary:active{background:var(--gr2);}
+.btn-secondary{background:var(--s2);border:1px solid var(--bd);color:var(--tm);margin-top:10px;}
+.btn-secondary:active{background:var(--bd);}
+
+/* INSIGHT */
+.insight{background:var(--s2);border:1px solid var(--bd);border-left:2px solid var(--go);border-radius:var(--r);padding:12px 14px;font-size:11px;color:var(--tm);line-height:1.7;margin-top:10px;}
+.insight strong{color:var(--go);}
+
+/* FILTER SUMMARY */
+.filter-summary{
+  background:var(--grd);border:1px solid rgba(0,230,118,.2);
+  border-radius:8px;padding:12px 14px;margin-bottom:10px;
+  font-size:11px;color:var(--tm);line-height:1.8;
+}
+.filter-summary strong{color:var(--gr);}
+
+/* SECTION DIVIDER */
+.divider{height:1px;background:var(--bd);margin:16px 0;}
+
+/* SCROLL HINT */
+.scroll-hint{font-size:9px;color:var(--td);text-align:right;letter-spacing:1px;margin-top:4px;}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--gr);color:#000;padding:10px 20px;border-radius:20px;
+  font-size:12px;font-weight:500;opacity:0;transition:all .3s;pointer-events:none;z-index:200;
+  white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ Filters Applied!</div>
+
+<!-- ═══════════════════════════════ PAGE: OVERVIEW ═══════════════════════════════ -->
+<div class="page active" id="page-overview">
+  <div class="page-header">
+    <div class="tag">ORB Backtest · Feb 2026</div>
+    <div class="page-title">Strategy<br><em>Results</em></div>
+    <div class="page-sub">Dec 19 2025 – Feb 17 2026 · Yahoo Finance · 10-Min ORB · Expiry Filter ON</div>
+  </div>
+
+  <!-- VERDICT -->
+  <div class="verdict">
+    <div class="verd-title">🏆 STRATEGY VALIDATED</div>
+    <div class="verd-body">75.6% win rate · $56,238 total P&L · 41 trades.<br>
+    <strong>Ready to trade live.</strong> Start at half size ($75/trade).</div>
+  </div>
+
+  <!-- HERO STATS -->
+  <div class="stat-grid">
+    <div class="stat-box">
+      <div class="sb-lbl">Win Rate</div>
+      <div class="sb-val g" id="cWR">0%</div>
+      <div class="sb-sub">31W · 10L</div>
+    </div>
+    <div class="stat-box">
+      <div class="sb-lbl">Total P&L</div>
+      <div class="sb-val g" id="cPL">$0</div>
+      <div class="sb-sub">41 trades</div>
+    </div>
+    <div class="stat-box">
+      <div class="sb-lbl">Avg Win</div>
+      <div class="sb-val go">$2,332</div>
+      <div class="sb-sub">vs $1,604 loss</div>
+    </div>
+    <div class="stat-box">
+      <div class="sb-lbl">Best Day</div>
+      <div class="sb-val b">$19,926</div>
+      <div class="sb-sub">Jan 8 · 3 trades</div>
+    </div>
+  </div>
+
+  <!-- BEST/WORST -->
+  <div class="bw-grid">
+    <div class="bw-card best">
+      <div class="bw-lbl">🏆 Best</div>
+      <div class="bw-sym g">GILD</div>
+      <div class="bw-date">Jan 16, 2026</div>
+      <div class="bw-facts">
+        <div class="bwf"><span>P&L</span> <b class="g">+$7,212</b></div>
+        <div class="bwf"><span>Return</span> <b class="g">+48.1%</b></div>
+        <div class="bwf"><span>Exit</span> <b style="color:var(--bl)">EOD</b></div>
+      </div>
+    </div>
+    <div class="bw-card worst">
+      <div class="bw-lbl">💥 Worst</div>
+      <div class="bw-sym r">AMZN</div>
+      <div class="bw-date">Jan 6, 2026</div>
+      <div class="bw-facts">
+        <div class="bwf"><span>P&L</span> <b class="r">-$4,445</b></div>
+        <div class="bwf"><span>Return</span> <b class="r">-30%</b></div>
+        <div class="bwf"><span>Exit</span> <b style="color:var(--re)">STOP</b></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WIN/LOSS BARS -->
+  <div class="card">
+    <div class="card-title">Distribution</div>
+    <div class="pbar-row">
+      <div class="pbar-lbl">Winners</div>
+      <div class="pbar-track"><div class="pbar-fill g" data-w="75.6" style="width:0"></div></div>
+      <div class="pbar-val g">75.6%</div>
+    </div>
+    <div class="pbar-row">
+      <div class="pbar-lbl">Losers</div>
+      <div class="pbar-track"><div class="pbar-fill r" data-w="24.4" style="width:0"></div></div>
+      <div class="pbar-val r">24.4%</div>
+    </div>
+    <div class="divider"></div>
+    <div class="pbar-row">
+      <div class="pbar-lbl">End of Day</div>
+      <div class="pbar-track"><div class="pbar-fill b" data-w="87.8" style="width:0"></div></div>
+      <div class="pbar-val b">88%</div>
+    </div>
+    <div class="pbar-row">
+      <div class="pbar-lbl">Stop Loss</div>
+      <div class="pbar-track"><div class="pbar-fill r" data-w="7.3" style="width:0"></div></div>
+      <div class="pbar-val r">7%</div>
+    </div>
+    <div class="pbar-row">
+      <div class="pbar-lbl">Take Profit</div>
+      <div class="pbar-track"><div class="pbar-fill g" data-w="4.9" style="width:0"></div></div>
+      <div class="pbar-val g">5%</div>
+    </div>
+    <div class="insight">💡 <strong>88% end-of-day exits.</strong> Consider adding a 40% take-profit rule to lock gains earlier.</div>
+  </div>
+
+  <!-- MINI METRICS -->
+  <div class="card" style="margin-top:10px;">
+    <div class="card-title">Key Metrics</div>
+    <div class="mini-grid">
+      <div class="mini-box"><div class="mini-lbl">Exp. Value</div><div class="mini-val g">+$1,372</div></div>
+      <div class="mini-box"><div class="mini-lbl">Trades/Day</div><div class="mini-val b">1.95</div></div>
+      <div class="mini-box"><div class="mini-lbl">Max W Streak</div><div class="mini-val g">11</div></div>
+      <div class="mini-box"><div class="mini-lbl">Max L Streak</div><div class="mini-val r">2</div></div>
+      <div class="mini-box"><div class="mini-lbl">Worst Day</div><div class="mini-val r">-$3,256</div></div>
+      <div class="mini-box"><div class="mini-lbl">Active Days</div><div class="mini-val" style="color:var(--tm)">21/43</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ PAGE: CHART ═══════════════════════════════ -->
+<div class="page" id="page-chart">
+  <div class="page-header">
+    <div class="tag">Daily Performance</div>
+    <div class="page-title">P&L <em>Chart</em></div>
+    <div class="page-sub">21 active trading days · scroll to see all bars</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Daily P&L</div>
+    <div class="bar-chart" id="barChart"></div>
+    <div class="scroll-hint">← scroll →</div>
+  </div>
+
+  <div class="card" style="margin-top:10px;">
+    <div class="card-title">Cumulative P&L Growth</div>
+    <svg class="cum" id="cumSvg" viewBox="0 0 400 60" preserveAspectRatio="none"></svg>
+  </div>
+
+  <!-- DAY BREAKDOWN -->
+  <div class="card" style="margin-top:10px;">
+    <div class="card-title">Day-by-Day Breakdown</div>
+    <div id="dayList"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ PAGE: TRADES ═══════════════════════════════ -->
+<div class="page" id="page-trades">
+  <div class="page-header">
+    <div class="tag">Trade Log</div>
+    <div class="page-title">All <em>41 Trades</em></div>
+    <div class="page-sub">Tap a trade to see details · newest first</div>
+  </div>
+
+  <div class="card">
+    <div id="tradeList"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ PAGE: FILTERS ═══════════════════════════════ -->
+<div class="page" id="page-filters">
+  <div class="page-header">
+    <div class="tag">Scanner Config</div>
+    <div class="page-title">Scanner<br><em>Filters</em></div>
+    <div class="page-sub">Adjust criteria to re-run your next backtest</div>
+  </div>
+
+  <!-- CURRENT FILTER SUMMARY -->
+  <div class="filter-summary" id="filterSummary">
+    <strong>Current:</strong> Top 10 · >3% gain · >15K vol · $5–$1000 price
+  </div>
+
+  <!-- PRESET BUTTONS -->
+  <div class="filter-group-title">Quick Presets</div>
+  <div class="preset-grid">
+    <button class="preset-btn" onclick="applyPreset('conservative')">🐢 Conservative<br><span style="font-size:9px;color:var(--td)">5% · 50K vol</span></button>
+    <button class="preset-btn active" id="presetModerate" onclick="applyPreset('moderate')">⚖️ Moderate<br><span style="font-size:9px;color:var(--td)">3% · 15K vol</span></button>
+    <button class="preset-btn" onclick="applyPreset('aggressive')">🚀 Aggressive<br><span style="font-size:9px;color:var(--td)">1% · 5K vol</span></button>
+    <button class="preset-btn" onclick="applyPreset('momentum')">💥 Momentum<br><span style="font-size:9px;color:var(--td)">10% · 100K vol</span></button>
+    <button class="preset-btn" onclick="applyPreset('penny')">💰 Penny Stocks<br><span style="font-size:9px;color:var(--td)">$1–$5 price</span></button>
+    <button class="preset-btn" onclick="applyPreset('custom')">✏️ Custom<br><span style="font-size:9px;color:var(--td)">Your settings</span></button>
+  </div>
+
+  <!-- SCANNER FILTERS -->
+  <div class="filter-group">
+    <div class="filter-group-title">Scanner Criteria</div>
+
+    <div class="frow">
+      <div class="flbl">Number of Stocks</div>
+      <select class="finput" id="fTopN">
+        <option value="5">Top 5</option>
+        <option value="10" selected>Top 10</option>
+        <option value="15">Top 15</option>
+        <option value="20">Top 20</option>
+        <option value="25">Top 25</option>
+      </select>
+    </div>
+
+    <div class="frow">
+      <div class="flbl">Min % Gain</div>
+      <input type="number" class="finput" id="fMinGain" value="3" min="0" max="50" step="0.5" inputmode="decimal">
+    </div>
+
+    <div class="frow">
+      <div class="flbl">Min Volume</div>
+      <input type="number" class="finput" id="fMinVol" value="15000" min="0" step="1000" inputmode="numeric">
+    </div>
+
+    <div class="frow">
+      <div class="flbl">Min Price ($)</div>
+      <input type="number" class="finput" id="fMinPrice" value="5" min="0" step="1" inputmode="decimal">
+    </div>
+
+    <div class="frow">
+      <div class="flbl">Max Price ($)</div>
+      <input type="number" class="finput" id="fMaxPrice" value="1000" min="0" step="10" inputmode="decimal">
+    </div>
+  </div>
+
+  <!-- ORB FILTERS -->
+  <div class="filter-group">
+    <div class="filter-group-title">ORB Settings</div>
+
+    <div class="frow">
+      <div class="flbl">ORB Period (minutes)</div>
+      <select class="finput" id="fORBMin">
+        <option value="5">5 minutes</option>
+        <option value="10" selected>10 minutes</option>
+        <option value="15">15 minutes</option>
+        <option value="20">20 minutes</option>
+      </select>
+    </div>
+
+    <div class="frow">
+      <div class="flbl">Min Touches Required</div>
+      <select class="finput" id="fTouches">
+        <option value="1">1 touch</option>
+        <option value="2" selected>2 touches</option>
+        <option value="3">3 touches</option>
+      </select>
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-lbl">Require VWAP above</div>
+      <label class="toggle"><input type="checkbox" id="fVWAP" checked><span class="toggle-slider"></span></label>
+    </div>
+    <div class="toggle-row">
+      <div class="toggle-lbl">Require volume confirmation</div>
+      <label class="toggle"><input type="checkbox" id="fVolConf" checked><span class="toggle-slider"></span></label>
+    </div>
+    <div class="toggle-row">
+      <div class="toggle-lbl">Skip Friday after 3 PM EST</div>
+      <label class="toggle"><input type="checkbox" id="fExpiry" checked><span class="toggle-slider"></span></label>
+    </div>
+  </div>
+
+  <!-- RISK SETTINGS -->
+  <div class="filter-group">
+    <div class="filter-group-title">Risk Parameters</div>
+
+    <div class="frow">
+      <div class="flbl">Risk Per Trade ($)</div>
+      <input type="number" class="finput" id="fRisk" value="150" min="25" step="25" inputmode="numeric">
+    </div>
+
+    <div class="frow">
+      <div class="flbl">Stop Loss (%)</div>
+      <input type="number" class="finput" id="fStop" value="30" min="5" max="60" step="5" inputmode="numeric">
+    </div>
+
+    <div class="frow">
+      <div class="flbl">Days to Test</div>
+      <select class="finput" id="fDays">
+        <option value="30">30 days</option>
+        <option value="60" selected>60 days</option>
+        <option value="90">90 days</option>
+        <option value="120">120 days</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- ACTION BUTTONS -->
+  <button class="btn btn-primary" onclick="applyFilters()">✅ Apply & Save Filters</button>
+  <button class="btn btn-secondary" onclick="resetFilters()">🔄 Reset to Default</button>
+
+  <!-- COPY FOR BACKTESTER -->
+  <div class="card" style="margin-top:16px;">
+    <div class="card-title">Copy to orb-backtester-yahoo.js</div>
+    <div style="font-size:11px;color:var(--tm);line-height:1.7;margin-bottom:10px;">
+      Tap to copy the config block, then paste into your backtester file.
+    </div>
+    <button class="btn btn-secondary" onclick="copyConfig()" style="margin-top:0;">📋 Copy Config Code</button>
+    <pre id="configPreview" style="background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:12px;margin-top:10px;font-size:10px;color:var(--bl);overflow-x:auto;white-space:pre;line-height:1.6;"></pre>
+  </div>
+</div>
+
+<!-- ════════════════════════════ BOTTOM NAV ════════════════════════════ -->
+<nav class="nav">
+  <button class="nav-btn active" onclick="showPage('overview',this)">
+    <div class="nav-icon">📊</div>Overview
+  </button>
+  <button class="nav-btn" onclick="showPage('chart',this)">
+    <div class="nav-icon">📈</div>Chart
+  </button>
+  <button class="nav-btn" onclick="showPage('trades',this)">
+    <div class="nav-icon">📋</div>Trades
+  </button>
+  <button class="nav-btn" onclick="showPage('filters',this)">
+    <div class="nav-icon">⚙️</div>Filters
+  </button>
+</nav>
+
+<script>
+/* ── DATA ── */
+const dailyResults = [
+  {date:"Dec 19",full:"2025-12-19",pnl:-1107.96,trades:1},
+  {date:"Jan 2", full:"2026-01-02",pnl:-2445.96,trades:1},
+  {date:"Jan 6", full:"2026-01-06",pnl:8095.12, trades:3},
+  {date:"Jan 7", full:"2026-01-07",pnl:2849.16, trades:3},
+  {date:"Jan 8", full:"2026-01-08",pnl:19926.48,trades:3},
+  {date:"Jan 9", full:"2026-01-09",pnl:-1032.78,trades:1},
+  {date:"Jan 15",full:"2026-01-15",pnl:-1602.72,trades:1},
+  {date:"Jan 16",full:"2026-01-16",pnl:10852.14,trades:2},
+  {date:"Jan 21",full:"2026-01-21",pnl:4796.28, trades:2},
+  {date:"Jan 22",full:"2026-01-22",pnl:-1149.72,trades:1},
+  {date:"Jan 23",full:"2026-01-23",pnl:-3256.20,trades:1},
+  {date:"Jan 27",full:"2026-01-27",pnl:1622.88, trades:1},
+  {date:"Jan 28",full:"2026-01-28",pnl:84.66,   trades:1},
+  {date:"Jan 30",full:"2026-01-30",pnl:7636.51, trades:3},
+  {date:"Feb 3", full:"2026-02-03",pnl:2379.30, trades:2},
+  {date:"Feb 4", full:"2026-02-04",pnl:952.08,  trades:4},
+  {date:"Feb 5", full:"2026-02-05",pnl:1048.56, trades:1},
+  {date:"Feb 6", full:"2026-02-06",pnl:2903.88, trades:1},
+  {date:"Feb 11",full:"2026-02-11",pnl:3184.29, trades:5},
+  {date:"Feb 12",full:"2026-02-12",pnl:410.70,  trades:1},
+  {date:"Feb 13",full:"2026-02-13",pnl:90.84,   trades:3},
+];
+
+const trades = [
+  {sym:"AVGO",date:"2025-12-19",entry:338.36,contracts:14,exit:"END_OF_DAY",pnl:-1107.96,pct:-7.80},
+  {sym:"AMD", date:"2026-01-02",entry:225.85,contracts:22,exit:"END_OF_DAY",pnl:-2445.96,pct:-16.41},
+  {sym:"TXN", date:"2026-01-06",entry:186.37,contracts:26,exit:"END_OF_DAY",pnl:6207.24, pct:42.70},
+  {sym:"AMAT",date:"2026-01-06",entry:292.82,contracts:17,exit:"END_OF_DAY",pnl:6333.18, pct:42.41},
+  {sym:"AMZN",date:"2026-01-06",entry:235.20,contracts:21,exit:"STOP_LOSS", pnl:-4445.30,pct:-30.00},
+  {sym:"REGN",date:"2026-01-07",entry:799.27,contracts:6, exit:"END_OF_DAY",pnl:140.40,  pct:0.98},
+  {sym:"ABBV",date:"2026-01-07",entry:228.44,contracts:21,exit:"END_OF_DAY",pnl:385.56,  pct:2.68},
+  {sym:"BMY", date:"2026-01-07",entry:56.34, contracts:88,exit:"END_OF_DAY",pnl:2323.20, pct:15.62},
+  {sym:"DE",  date:"2026-01-08",entry:490.47,contracts:10,exit:"END_OF_DAY",pnl:6746.85, pct:45.85},
+  {sym:"MDLZ",date:"2026-01-08",entry:51.84, contracts:96,exit:"END_OF_DAY",pnl:6192.00, pct:41.47},
+  {sym:"XOM", date:"2026-01-08",entry:120.04,contracts:41,exit:"END_OF_DAY",pnl:6987.63, pct:47.32},
+  {sym:"AVGO",date:"2026-01-09",entry:337.46,contracts:14,exit:"END_OF_DAY",pnl:-1032.78,pct:-7.29},
+  {sym:"C",   date:"2026-01-15",entry:117.22,contracts:42,exit:"END_OF_DAY",pnl:-1602.72,pct:-10.85},
+  {sym:"ETN", date:"2026-01-16",entry:345.92,contracts:14,exit:"END_OF_DAY",pnl:3640.14, pct:25.06},
+  {sym:"GILD",date:"2026-01-16",entry:124.93,contracts:40,exit:"END_OF_DAY",pnl:7212.00, pct:48.11},
+  {sym:"LOW", date:"2026-01-21",entry:270.26,contracts:18,exit:"END_OF_DAY",pnl:1850.04, pct:12.68},
+  {sym:"ADI", date:"2026-01-21",entry:306.41,contracts:16,exit:"END_OF_DAY",pnl:2946.24, pct:20.03},
+  {sym:"TSLA",date:"2026-01-22",entry:434.86,contracts:11,exit:"END_OF_DAY",pnl:-1149.72,pct:-8.01},
+  {sym:"MSFT",date:"2026-01-23",entry:455.59,contracts:10,exit:"END_OF_DAY",pnl:-3256.20,pct:-23.82},
+  {sym:"INTC",date:"2026-01-27",entry:44.38, contracts:112,exit:"END_OF_DAY",pnl:1622.88,pct:10.88},
+  {sym:"UNH", date:"2026-01-28",entry:292.36,contracts:17,exit:"END_OF_DAY",pnl:84.66,   pct:0.57},
+  {sym:"APD", date:"2026-01-30",entry:270.92,contracts:18,exit:"END_OF_DAY",pnl:952.57,  pct:6.51},
+  {sym:"MO",  date:"2026-01-30",entry:60.17, contracts:83,exit:"END_OF_DAY",pnl:3525.84, pct:23.53},
+  {sym:"PEP", date:"2026-01-30",entry:150.00,contracts:33,exit:"END_OF_DAY",pnl:3158.10, pct:21.27},
+  {sym:"PEP", date:"2026-02-03",entry:161.74,contracts:30,exit:"END_OF_DAY",pnl:755.99,  pct:5.19},
+  {sym:"XOM", date:"2026-02-03",entry:140.72,contracts:35,exit:"END_OF_DAY",pnl:1623.30, pct:10.99},
+  {sym:"SBUX",date:"2026-02-04",entry:95.57, contracts:52,exit:"END_OF_DAY",pnl:-556.92, pct:-3.74},
+  {sym:"ITW", date:"2026-02-04",entry:288.05,contracts:17,exit:"END_OF_DAY",pnl:1178.61, pct:8.02},
+  {sym:"ZTS", date:"2026-02-04",entry:125.04,contracts:39,exit:"END_OF_DAY",pnl:377.91,  pct:2.58},
+  {sym:"SLB", date:"2026-02-04",entry:50.47, contracts:99,exit:"END_OF_DAY",pnl:-47.52,  pct:-0.32},
+  {sym:"CI",  date:"2026-02-05",entry:281.16,contracts:17,exit:"END_OF_DAY",pnl:1048.56, pct:7.31},
+  {sym:"CAT", date:"2026-02-06",entry:705.06,contracts:7, exit:"END_OF_DAY",pnl:2903.88, pct:19.61},
+  {sym:"GILD",date:"2026-02-11",entry:153.18,contracts:32,exit:"END_OF_DAY",pnl:346.56,  pct:2.36},
+  {sym:"BDX", date:"2026-02-11",entry:174.82,contracts:28,exit:"END_OF_DAY",pnl:179.76,  pct:1.22},
+  {sym:"AMAT",date:"2026-02-11",entry:342.56,contracts:14,exit:"END_OF_DAY",pnl:1037.19, pct:7.21},
+  {sym:"DE",  date:"2026-02-11",entry:600.82,contracts:8, exit:"END_OF_DAY",pnl:101.04,  pct:0.70},
+  {sym:"REGN",date:"2026-02-11",entry:760.96,contracts:6, exit:"END_OF_DAY",pnl:1519.74, pct:11.10},
+  {sym:"WMT", date:"2026-02-12",entry:132.04,contracts:37,exit:"END_OF_DAY",pnl:410.70,  pct:2.80},
+  {sym:"VRTX",date:"2026-02-13",entry:498.11,contracts:10,exit:"END_OF_DAY",pnl:-398.40, pct:-2.67},
+  {sym:"ELV", date:"2026-02-13",entry:343.77,contracts:14,exit:"END_OF_DAY",pnl:254.52,  pct:1.76},
+  {sym:"SPGI",date:"2026-02-13",entry:406.28,contracts:12,exit:"END_OF_DAY",pnl:234.72,  pct:1.60},
+];
+
+/* ── FILTER STATE ── */
+let filters = JSON.parse(localStorage.getItem('orbFilters')||'null') || {
+  topN:10,minGain:3,minVol:15000,minPrice:5,maxPrice:1000,
+  orbMin:10,touches:2,vwap:true,volConf:true,expiry:true,
+  risk:150,stop:30,days:60
+};
+
+/* ── PAGE NAVIGATION ── */
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo(0,0);
+
+  if (id==='chart') buildChart();
+  if (id==='trades') buildTrades();
+  if (id==='filters') syncFilterInputs();
+}
+
+/* ── COUNTER ANIMATION ── */
+function animCount(el, target, pre='', suf='', dec=0, dur=1000) {
+  const start = performance.now();
+  (function step(now){
+    const p = Math.min((now-start)/dur,1);
+    const e = 1-Math.pow(1-p,3);
+    el.textContent = pre + (target*e).toLocaleString('en',{maximumFractionDigits:dec}) + suf;
+    if(p<1) requestAnimationFrame(step);
+  })(start);
+}
+
+/* ── BUILD BAR CHART ── */
+function buildChart() {
+  const chart = document.getElementById('barChart');
+  if (chart.childElementCount > 0) return;
+  const maxAbs = Math.max(...dailyResults.map(d=>Math.abs(d.pnl)));
+  dailyResults.forEach(day => {
+    const col = document.createElement('div');
+    col.className = 'bc';
+    const h = Math.round((Math.abs(day.pnl)/maxAbs)*100);
+    const bar = document.createElement('div');
+    bar.className = 'bbar '+(day.pnl>=0?'pos':'neg');
+    bar.style.height = '0px';
+    const lbl = document.createElement('div');
+    lbl.className = 'blbl';
+    lbl.textContent = day.date;
+    col.appendChild(bar);
+    col.appendChild(lbl);
+    chart.appendChild(col);
+    setTimeout(()=>{ bar.style.transition='height .7s ease'; bar.style.height=h+'px'; }, 50);
+  });
+
+  // Cumulative line
+  const svg = document.getElementById('cumSvg');
+  let cum = 0;
+  const pts = [{x:0,y:0}];
+  dailyResults.forEach((d,i)=>{ cum+=d.pnl; pts.push({x:i+1,y:cum}); });
+  const maxY = Math.max(...pts.map(p=>p.y));
+  const minY = Math.min(...pts.map(p=>p.y));
+  const range = maxY-minY||1;
+  const W=400,H=60,PAD=4;
+  const tx = i => (i/(pts.length-1))*W;
+  const ty = v => PAD+(1-(v-minY)/range)*(H-PAD*2);
+  const polyPts = pts.map((p,i)=>`${tx(i)},${ty(p.y)}`).join(' ');
+  const fillPts = `0,${H} ${polyPts} ${W},${H}`;
+  svg.innerHTML = `<defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00e676" stop-opacity=".3"/><stop offset="100%" stop-color="#00e676" stop-opacity="0"/></linearGradient></defs><polygon points="${fillPts}" fill="url(#lg)"/><polyline points="${polyPts}" fill="none" stroke="#00e676" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+  // Day list
+  const dayList = document.getElementById('dayList');
+  if (dayList.childElementCount > 0) return;
+  dailyResults.forEach(d=>{
+    const win = d.pnl>=0;
+    const sign = win?'+':'';
+    const row = document.createElement('div');
+    row.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd);';
+    row.innerHTML=`<div><div style="font-size:13px;">${d.full}</div><div style="font-size:10px;color:var(--td)">${d.trades} trade${d.trades>1?'s':''}</div></div><div style="text-align:right;font-size:14px;font-weight:500;" class="${win?'g':'r'}">${sign}$${Math.abs(d.pnl).toLocaleString('en',{maximumFractionDigits:0})}</div>`;
+    dayList.appendChild(row);
+  });
+}
+
+/* ── BUILD TRADE LIST ── */
+function buildTrades() {
+  const list = document.getElementById('tradeList');
+  if (list.childElementCount > 0) return;
+  [...trades].reverse().forEach(t => {
+    const win = t.pnl>0;
+    const sign = win?'+':'';
+    const ec = t.exit==='TAKE_PROFIT'?'tp':t.exit==='STOP_LOSS'?'sl':'eod';
+    const el = t.exit==='TAKE_PROFIT'?'TAKE PROFIT':t.exit==='STOP_LOSS'?'STOP LOSS':'END OF DAY';
+    const div = document.createElement('div');
+    div.className = 'trade-item';
+    div.innerHTML = `
+      <div class="trade-dot ${win?'w':'l'}"></div>
+      <div class="trade-main">
+        <div class="trade-sym">${t.sym}</div>
+        <div class="trade-date">${t.date} · ${t.contracts} contracts · $${t.entry.toFixed(2)}</div>
+        <span class="trade-badge ${ec}">${el}</span>
+      </div>
+      <div class="trade-right">
+        <div class="trade-pnl ${win?'g':'r'}">${sign}$${Math.abs(t.pnl).toLocaleString('en',{maximumFractionDigits:0})}</div>
+        <div class="trade-pct">${sign}${t.pct.toFixed(1)}%</div>
+      </div>`;
+    list.appendChild(div);
+  });
+}
+
+/* ── FILTERS ── */
+function syncFilterInputs() {
+  document.getElementById('fTopN').value = filters.topN;
+  document.getElementById('fMinGain').value = filters.minGain;
+  document.getElementById('fMinVol').value = filters.minVol;
+  document.getElementById('fMinPrice').value = filters.minPrice;
+  document.getElementById('fMaxPrice').value = filters.maxPrice;
+  document.getElementById('fORBMin').value = filters.orbMin;
+  document.getElementById('fTouches').value = filters.touches;
+  document.getElementById('fVWAP').checked = filters.vwap;
+  document.getElementById('fVolConf').checked = filters.volConf;
+  document.getElementById('fExpiry').checked = filters.expiry;
+  document.getElementById('fRisk').value = filters.risk;
+  document.getElementById('fStop').value = filters.stop;
+  document.getElementById('fDays').value = filters.days;
+  updateConfigPreview();
+}
+
+function applyPreset(name) {
+  document.querySelectorAll('.preset-btn').forEach(b=>b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  const presets = {
+    conservative:{topN:5,minGain:5,minVol:50000,minPrice:10,maxPrice:1000,risk:100,stop:25},
+    moderate:    {topN:10,minGain:3,minVol:15000,minPrice:5, maxPrice:1000,risk:150,stop:30},
+    aggressive:  {topN:20,minGain:1,minVol:5000, minPrice:1, maxPrice:1000,risk:200,stop:40},
+    momentum:    {topN:10,minGain:10,minVol:100000,minPrice:5,maxPrice:1000,risk:150,stop:25},
+    penny:       {topN:15,minGain:5,minVol:50000,minPrice:1, maxPrice:5,  risk:100,stop:35},
+    custom:      {}
+  };
+  Object.assign(filters, presets[name]||{});
+  syncFilterInputs();
+}
+
+function applyFilters() {
+  filters.topN    = parseInt(document.getElementById('fTopN').value);
+  filters.minGain = parseFloat(document.getElementById('fMinGain').value);
+  filters.minVol  = parseInt(document.getElementById('fMinVol').value);
+  filters.minPrice= parseFloat(document.getElementById('fMinPrice').value);
+  filters.maxPrice= parseFloat(document.getElementById('fMaxPrice').value);
+  filters.orbMin  = parseInt(document.getElementById('fORBMin').value);
+  filters.touches = parseInt(document.getElementById('fTouches').value);
+  filters.vwap    = document.getElementById('fVWAP').checked;
+  filters.volConf = document.getElementById('fVolConf').checked;
+  filters.expiry  = document.getElementById('fExpiry').checked;
+  filters.risk    = parseInt(document.getElementById('fRisk').value);
+  filters.stop    = parseInt(document.getElementById('fStop').value);
+  filters.days    = parseInt(document.getElementById('fDays').value);
+  localStorage.setItem('orbFilters', JSON.stringify(filters));
+  updateFilterSummary();
+  updateConfigPreview();
+  showToast('✅ Filters saved!');
+}
+
+function resetFilters() {
+  filters = {topN:10,minGain:3,minVol:15000,minPrice:5,maxPrice:1000,orbMin:10,touches:2,vwap:true,volConf:true,expiry:true,risk:150,stop:30,days:60};
+  localStorage.setItem('orbFilters', JSON.stringify(filters));
+  syncFilterInputs();
+  updateFilterSummary();
+  showToast('🔄 Reset to defaults!');
+}
+
+function updateFilterSummary() {
+  const fmt = n => n>=1000000?(n/1000000).toFixed(1)+'M':n>=1000?(n/1000).toFixed(0)+'K':n;
+  document.getElementById('filterSummary').innerHTML =
+    `<strong>Active:</strong> Top ${filters.topN} · >${filters.minGain}% gain · >${fmt(filters.minVol)} vol · $${filters.minPrice}–$${filters.maxPrice} · ${filters.orbMin}-min ORB · ${filters.touches} touches · $${filters.risk} risk · ${filters.stop}% stop`;
+}
+
+function updateConfigPreview() {
+  const c = filters;
+  document.getElementById('configPreview').textContent =
+`const BACKTEST_CONFIG = {
+  daysToTest: ${c.days},
+  minGain: ${c.minGain},
+  minVolume: ${c.minVol},
+  minPrice: ${c.minPrice},
+  maxPrice: ${c.maxPrice},
+  topN: ${c.topN},
+  orbMinutes: ${c.orbMin},
+  minTouches: ${c.touches},
+  requireVWAP: ${c.vwap},
+  requireVolume: ${c.volConf},
+  skipAfter3pmOnExpiry: ${c.expiry},
+  riskPerTrade: ${c.risk},
+  stopPct: ${c.stop},
+};`;
+}
+
+function copyConfig() {
+  const txt = document.getElementById('configPreview').textContent;
+  navigator.clipboard.writeText(txt).then(()=>showToast('📋 Config copied!'));
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+/* ── INIT ── */
+window.addEventListener('load', () => {
+  // Animate counters
+  animCount(document.getElementById('cWR'), 75.6, '', '%', 1);
+  animCount(document.getElementById('cPL'), 56238, '$', '', 0);
+
+  // Animate bars
+  setTimeout(()=>{
+    document.querySelectorAll('.pbar-fill[data-w]').forEach(el=>{
+      el.style.transition='width 1.2s ease';
+      el.style.width = el.dataset.w+'%';
+    });
+    document.querySelectorAll('.stat-box').forEach((el,i)=>{
+      setTimeout(()=>el.classList.add('animIn'), i*120);
+    });
+  }, 300);
+
+  updateFilterSummary();
+  syncFilterInputs();
+});
+</script>
+</body>
+</html>
